@@ -144,6 +144,18 @@ claudman() {
         localhost/claude:latest
 }
 
+
+codman() {
+    local config="${XDG_CONFIG_HOME:-${HOME}/.config}/codex"
+    [ -d "$config" ] || mkdir -p "$config"
+
+    podman run -it --rm \
+        --name codex --hostname codex \
+        -v .:/root/workspace \
+        -v "$config":/root/.codex \
+        localhost/codex:latest
+}
+
 # ---------------- constants ----------------
 
 # some aliases
