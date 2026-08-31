@@ -145,15 +145,15 @@ claudman() {
 }
 
 
-codman() {
-    local config="${XDG_CONFIG_HOME:-${HOME}/.config}/codex"
+gay() {
+    local config="${XDG_CONFIG_HOME:-${HOME}/.config}/gemini"
     [ -d "$config" ] || mkdir -p "$config"
 
     podman run -it --rm \
-        --name codex --hostname codex \
+        --name antigravity --hostname antigravity \
         -v .:/root/workspace \
-        -v "$config":/root/.codex \
-        localhost/codex:latest
+        -v "$config":/root/.gemini \
+        localhost/antigravity:latest
 }
 
 # ---------------- constants ----------------
