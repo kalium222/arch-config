@@ -156,6 +156,16 @@ gay() {
         localhost/antigravity:latest
 }
 
+dsh() {
+    podman run -it --rm \
+    --name dsh \
+    --network=host \
+    --userns=keep-id \
+    -v ".:/home/dsh/workspace" \
+    -v "$HOME/.config/dsh:/home/dsh/.dsh" \
+    localhost/dsh:latest
+}
+
 # ---------------- constants ----------------
 
 # some aliases
