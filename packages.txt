@@ -48,7 +48,6 @@ hyprlock
 hyprpaper
 hyprpolkitagent
 intel-ucode
-iptables
 jq
 libvirt
 linux
@@ -76,7 +75,6 @@ noto-fonts-emoji
 ntfs-3g
 obs-studio
 openssh
-os-prober
 papirus-icon-theme
 paru
 pavucontrol
