@@ -14,7 +14,7 @@ layout {
 
                 format_left   "{mode}#[fg=black]{tabs}"
                 format_center "{command_git_branch}"
-                format_right  "#[fg=#6867AF,bold]  {datetime}#[fg=cyan]↖ "
+                format_right  "#[fg=#6867AF,bold]  {datetime}#[fg=cyan]"
                 format_space  ""
 
                 mode_normal        "#[fg=yellow]  "
