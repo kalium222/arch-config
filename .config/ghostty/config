@@ -5,11 +5,7 @@ theme = Kanagawa Wave
 
 # font
 font-size = 14.0
-font-family = Fira Code
-font-feature = +ss07, +ss09, +cv32,
-font-style = Light
-font-family-italic = Monofur Nerd Font
-font-family-bold-italic = Cascadia Mono
+font-family = CaskaydiaCove Nerd Font
 font-feature = +ss01, +ss02, +ss03, +ss19, +ss20
 
 # keybind

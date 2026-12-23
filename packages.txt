@@ -77,7 +77,6 @@ ntfs-3g
 obs-studio
 openssh
 os-prober
-otf-cascadia-code
 papirus-icon-theme
 paru
 pavucontrol
@@ -102,13 +101,13 @@ roslyn-ls
 rsync
 ruff
 slurp
+tailscale
 thunderbird
 timeshift
 tlp
 tree-sitter-cli
-ttf-fira-code
+ttf-cascadia-code-nerd
 ttf-monofur-nerd
-ttf-nerd-fonts-symbols
 ttf-nerd-fonts-symbols-mono
 unzip
 upower

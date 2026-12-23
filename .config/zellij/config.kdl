@@ -7,6 +7,13 @@ attach_to_session true
 session_serialization false
 disable_session_metadata true
 
+terminal {
+    font "CaskaydiaCove NF"
+    font_size 14
+    font_weight "light"
+    font_features "ss01" "ss02" "ss03" "ss19" "ss20"
+}
+
 keybinds clear-defaults=true {
     shared {
         // switch the mode
