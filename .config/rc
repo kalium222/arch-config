@@ -163,43 +163,50 @@ if command -v micromamba 2>&1 > /dev/null; then
     alias conda='micromamba'
     unset __mamba_setup
     # <<< mamba initialize <<<
-
-    __get_conda_env() {
-        CONDA_SYMBOL=" "
-        CONDA_ENV=""
-        if [ -n "$CONDA_PREFIX" ]; then
-            CONDA_DIR=$(basename $CONDA_PREFIX)
-            if [ "$CONDA_DIR" == "anaconda" ]; then
-                CONDA_ENV="base"
-            else
-                CONDA_ENV=$CONDA_DIR
-            fi
-            echo "─{${CONDA_SYMBOL}${CONDA_ENV}}"
-        fi
-    }
 fi
 
 
 # ---------------- misc ----------------
 
-__get_prompt_extra_info() {
-    # conda
-    CONDA_SYMBOL=" "
-    CONDA_ENV=""
-    if [ -n "$CONDA_PREFIX" ]; then
-        CONDA_DIR=$(basename $CONDA_PREFIX)
-        if [ "$CONDA_DIR" == "anaconda" ]; then
-            CONDA_ENV="base"
-        else
-            CONDA_ENV=$CONDA_DIR
+__get_nix_shell_env() (
+    p="$PATH"
+    sep=""
+
+    while [ -n "$p" ]; do
+        entry="${p%%:*}"
+
+        case "$entry" in
+            /nix/store/*)
+                pkg="${entry#/nix/store/}"
+                pkg="${pkg%%/*}"
+                printf '%s%s' "$sep" "${pkg#*-}"
+                sep=","
+                ;;
+            *)
+                break
+                ;;
+        esac
+
+        case "$p" in
+            *:*) p="${p#*:}" ;;
+            *)   break ;;
+        esac
+    done
+)
+
+__get_prompt_extra_info() (
+    # Conda
+    if [ -n "${CONDA_PREFIX:-}" ]; then
+        printf '─{ %s}' "${CONDA_PREFIX##*/}"
+    fi
+
+    # Nix
+    if [ -n "${IN_NIX_SHELL:-}" ]; then
+        printf '─{ %s}' "${name:-nix-shell}"
+    else
+        nix_env="$(__get_nix_shell_env)"
+        if [ -n "$nix_env" ]; then
+            printf '─{ %s}' "$nix_env"
         fi
-        __conda_env="─{${CONDA_SYMBOL}${CONDA_ENV}}"
     fi
-    # nix
-    if [ -n "$IN_NIX_SHELL" ]; then
-        __nix_shell="─{ ${name}}"
-    fi
-    echo $__conda_env$__nix_shell
-    unset __conda_env
-    unset __nix_shell
-}
+)
