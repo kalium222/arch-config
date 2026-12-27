@@ -13,6 +13,9 @@ terminal {
     font_weight "light"
     font_features "ss01" "ss02" "ss03" "ss19" "ss20"
 }
+env {
+    TERM "kitty"
+}
 
 keybinds clear-defaults=true {
     shared {
