@@ -1,36 +1,6 @@
 #!/usr/bin/sh
+# POSIX compatible env file, supposed to be sourced in rc file of various of shell
 
-# -------------------- XDG env --------------------
-export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-${HOME}/.config}"
-export XDG_DATA_HOME="${XDG_DATA_HOME:-${HOME}/.local/share}"
-export XDG_STATE_HOME="${XDG_STATE_HOME:-${HOME}/.local/state}"
-export XDG_CACHE_HOME="${XDG_CACHE_HOME:-${HOME}/.cache}"
-export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
-
-# -------------------- XDG base dir --------------------
-# gnu readline
-export INPUTRC="$XDG_CONFIG_HOME"/readline/inputrc
-# android toolchain
-export ANDROID_USER_HOME="$XDG_DATA_HOME"/android
-alias adb='HOME="$XDG_DATA_HOME"/android adb'
-# nv
-export CUDA_CACHE_PATH="$XDG_CACHE_HOME"/nv
-# gnupg
-export GNUPGHOME="$XDG_DATA_HOME"/gnupg
-# node
-export NPM_CONFIG_USERCONFIG="$XDG_CONFIG_HOME"/npm/npmrc
-export NODE_REPL_HISTORY="$XDG_STATE_HOME"/node_repl_history
-export NPM_CONFIG_CACHE="$XDG_CACHE_HOME"/npm
-# rust toolchain
-export CARGO_HOME="$XDG_DATA_HOME"/cargo
-export RUSTUP_HOME="$XDG_DATA_HOME"/rustup
-# dotnet toolchain
-export DOTNET_CLI_HOME="$XDG_DATA_HOME"/dotnet
-export NUGET_PACKAGES="$XDG_CACHE_HOME"/NuGetPackages
-# java toolchain
-export GRADLE_USER_HOME="$XDG_DATA_HOME"/gradle
-# python toolchain
-export PYTHON_HISTORY="$XDG_STATE_HOME"/python
 
 # -------------------- basic shell conf --------------------
 
@@ -178,11 +148,11 @@ command -v nvim 2>&1 > /dev/null && export EDITOR='nvim'
 command -v bat 2>&1 > /dev/null && export PAGER="bat -p"
 
 
-if [ -x /usr/bin/micromamba ]; then
+if command -v micromamba 2>&1 > /dev/null; then
     # >>> mamba initialize >>>
     # !! Contents within this block are managed by 'micromamba shell init' !!
     # tweaked to this
-    export MAMBA_EXE='/usr/bin/micromamba';
+    export MAMBA_EXE="$(command -v micromamba)";
     export MAMBA_ROOT_PREFIX="$HOME/.local/share/mamba";
     __mamba_setup="$("$MAMBA_EXE" shell hook --shell $(basename "$SHELL") --root-prefix "$MAMBA_ROOT_PREFIX" 2> /dev/null)"
     if [ $? -eq 0 ]; then
@@ -193,23 +163,28 @@ if [ -x /usr/bin/micromamba ]; then
     alias conda='micromamba'
     unset __mamba_setup
     # <<< mamba initialize <<<
+
+    __get_conda_env() {
+        CONDA_SYMBOL=" "
+        CONDA_ENV=""
+        if [ -n "$CONDA_PREFIX" ]; then
+            CONDA_DIR=$(basename $CONDA_PREFIX)
+            if [ "$CONDA_DIR" == "anaconda" ]; then
+                CONDA_ENV="base"
+            else
+                CONDA_ENV=$CONDA_DIR
+            fi
+            echo "─{${CONDA_SYMBOL}${CONDA_ENV}}"
+        fi
+    }
 fi
 
 
 # ---------------- misc ----------------
 
 __get_prompt_extra_info() {
-    echo $(__get_conda_env)$(__get_nix_shell)
-}
-
-__get_nix_shell() {
-    if [ -n "$IN_NIX_SHELL" ]; then
-        echo "─{:${name}}"
-    fi
-}
-
-__get_conda_env() {
-    CONDA_SYMBOL=":"
+    # conda
+    CONDA_SYMBOL=" "
     CONDA_ENV=""
     if [ -n "$CONDA_PREFIX" ]; then
         CONDA_DIR=$(basename $CONDA_PREFIX)
@@ -218,6 +193,13 @@ __get_conda_env() {
         else
             CONDA_ENV=$CONDA_DIR
         fi
-        echo "─{${CONDA_SYMBOL}${CONDA_ENV}}"
+        __conda_env="─{${CONDA_SYMBOL}${CONDA_ENV}}"
     fi
+    # nix
+    if [ -n "$IN_NIX_SHELL" ]; then
+        __nix_shell="─{ ${name}}"
+    fi
+    echo $__conda_env$__nix_shell
+    unset __conda_env
+    unset __nix_shell
 }
