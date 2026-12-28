@@ -1,11 +1,13 @@
 default_mode "normal"
 pane_frames false
-theme "catppuccin-macchiato"
+theme "kanagawa"
 show_startup_tips false
 scroll_buffer_size 2000
 attach_to_session true
 session_serialization false
 disable_session_metadata true
+scrollback_editor "nvim"
+on_quit "quit"
 
 terminal {
     font "CaskaydiaCove NF"
@@ -23,8 +25,8 @@ keybinds clear-defaults=true {
         bind "Ctrl Tab" { SwitchToMode "pane"; }
         bind "Ctrl Shift t" { SwitchToMode "tab"; }
         bind "Ctrl Shift m" { SwitchToMode "move"; }
-        bind "Ctrl Shift s" { SwitchToMode "resize"; }
-        // bind "Ctrl w" { SwitchToMode "session"; }
+        bind "Ctrl Shift r" { SwitchToMode "resize"; }
+        bind "Ctrl Shift s" { SwitchToMode "session"; }
         bind "Ctrl /" { SwitchToMode "scroll"; }
 
         // navigation
