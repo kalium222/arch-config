@@ -3,7 +3,8 @@
 -- define global applications
 Menu       = "rofi -show drun"
 FileManger = "nemo"
-Terminal   = "ghostty -e zsh -ic zellij_wrapper"
+Terminal   = "zellij terminal"
+hl.env("QT_IM_MODULE", "fcitx5")
 
 hl.on("hyprland.start", function()
   hl.exec_cmd("qs")
