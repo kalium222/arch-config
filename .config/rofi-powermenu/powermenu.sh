@@ -27,7 +27,7 @@ logout='󰍃'
 # Rofi CMD
 rofi_cmd() {
 	rofi -dmenu \
-		-mesg " Last Login: $lastlogin |  Uptime: $uptime" \
+		-mesg "󰍂 Last Login: $lastlogin |  Uptime: $uptime" \
         -theme $dir/config.rasi
 }
 
