@@ -83,7 +83,6 @@ pipewire-pulse
 pkgstats
 podman
 polkit
-pyright
 python
 qbittorrent
 qemu-desktop
