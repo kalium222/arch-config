@@ -43,7 +43,6 @@ PanelWindow {
         Text {
             text: ""
             color: "#89DCEB"
-            font.pointSize: 17
         }
         HyprWorkspaces {}
         Datetime {}

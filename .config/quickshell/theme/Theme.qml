@@ -3,7 +3,7 @@ import Quickshell
 import QtQuick
 
 Singleton {
-    property string font_family: "MonofurNerdFont"
+    property string font_family: "MonofurNerdFontPropo"
     property var bar: QtObject {
         property int height: 30
         property var capsules: QtObject {
