@@ -46,15 +46,15 @@ ShellRoot {
         }
         exclusionMode: ExclusionMode.Ignore
         color: "transparent"
-        visible: root.opened || view.opacity > 0
+        visible: root.opened || shade.opacity > 0
         WlrLayershell.namespace: "quickshell-center"
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.keyboardFocus: root.opened ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
         Rectangle {
-            id: view
+            id: shade
             anchors.fill: parent
-            color: "#7316181c"
+            color: "#6616181c"
             enabled: root.opened
             opacity: root.opened ? 1 : 0
             Behavior on opacity {
@@ -63,154 +63,163 @@ ShellRoot {
                     easing.type: root.opened ? Easing.OutCubic : Easing.InCubic
                 }
             }
-            readonly property real factor: Math.min(1, width / 620, height / 490)
-            readonly property bool wide: width >= 1280 && height >= 620
-            property string popup: ""
-            property var lines: []
-            property real px: 0
-            property real py: 0
-            property int pending: -1
-            readonly property var actions: [
-                {
-                    name: "Lock",
-                    cmd: ["hyprlock"]
-                },
-                {
-                    name: "Suspend",
-                    cmd: ["systemctl", "suspend"]
-                },
-                {
-                    name: "Log out",
-                    cmd: ["hyprctl", "dispatch", "exit"]
-                },
-                {
-                    name: "Restart",
-                    cmd: ["systemctl", "reboot"]
-                },
-                {
-                    name: "Shut down",
-                    cmd: ["systemctl", "poweroff"]
-                }
-            ]
-            function clearPopup() {
-                pending = -1;
-                popup = "";
-                launcher.forceInput();
-            }
-            function back() {
-                if (pending >= 0)
-                    pending = -1;
-                else if (popup)
-                    clearPopup();
-                else
-                    root.opened = false;
-            }
-            function show(title, names, x, y) {
-                pending = -1;
-                lines = names;
-                px = x;
-                py = y;
-                popup = title;
-                dialog.forceActiveFocus();
+            Metrics {
+                id: sizing
+                screenWidth: shade.width
+                screenHeight: shade.height
             }
             MouseArea {
                 anchors.fill: parent
                 onClicked: view.back()
             }
-            Hud {
-                anchors.fill: parent
-                visible: view.wide
-                enabled: !view.popup
-                opened: root.opened
-                panel: overlayWindow
-                searching: launcher.query.length > 0
-                onRun: command => root.run(command)
-                onShowList: (heading, items, anchorX, anchorY) => view.show(heading, items, anchorX, anchorY)
-                onSession: view.show("Session", [], view.width / 2, view.height / 2)
-                onNotifications: root.run(["dunstctl", "history-pop"])
-            }
-            Launcher {
-                id: launcher
-                opened: root.opened
-                blocked: !!view.popup
-                visible: view.popup !== "Session"
-                entries: DesktopEntries.applications.values.slice().sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id))
-                iconFor: entry => entry.icon?.startsWith("/") ? "file://" + entry.icon : Quickshell.iconPath(entry.icon || "application-x-executable", "application-x-executable")
-                transformOrigin: Item.Top
-                scale: view.factor
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: Math.min(parent.height * 0.34, (parent.height - height * scale) * 0.9) + (root.opened ? 0 : 8)
-                Behavior on y {
-                    NumberAnimation {
-                        duration: 180
-                        easing.type: Easing.OutCubic
+            Item {
+                id: view
+                anchors.centerIn: parent
+                width: sizing.layoutWidth / scale
+                height: sizing.layoutHeight / scale
+                scale: sizing.factor
+                property string popup: ""
+                property var lines: []
+                property real px: 0
+                property real py: 0
+                property int pending: -1
+                readonly property var actions: [
+                    {
+                        name: "Lock",
+                        cmd: ["hyprlock"]
+                    },
+                    {
+                        name: "Suspend",
+                        cmd: ["systemctl", "suspend"]
+                    },
+                    {
+                        name: "Log out",
+                        cmd: ["hyprctl", "dispatch", "exit"]
+                    },
+                    {
+                        name: "Restart",
+                        cmd: ["systemctl", "reboot"]
+                    },
+                    {
+                        name: "Shut down",
+                        cmd: ["systemctl", "poweroff"]
                     }
+                ]
+                function clearPopup() {
+                    pending = -1;
+                    popup = "";
+                    launcher.forceInput();
                 }
-                onBack: view.back()
-                onLaunch: entry => {
-                    root.opened = false;
-                    entry.execute();
+                function back() {
+                    if (pending >= 0)
+                        pending = -1;
+                    else if (popup)
+                        clearPopup();
+                    else
+                        root.opened = false;
                 }
-            }
-
-            Rectangle {
-                id: dialog
-                readonly property bool session: view.popup === "Session"
-                width: Math.min(300, view.width - 24)
-                height: Math.min(body.implicitHeight + 32, view.height - 24)
-                x: Math.max(12, Math.min(view.width - width - 12, view.px - width / 2))
-                y: Math.max(12, Math.min(view.height - height - 12, view.py - (session ? height / 2 : height + 22))) + 6 * (1 - opacity)
-                radius: 16
-                color: "#e616181c"
-                border.color: "#14ffffff"
-                opacity: view.popup ? 1 : 0
-                visible: opacity > 0
-                enabled: !!view.popup
-                Behavior on opacity {
-                    NumberAnimation {
-                        duration: 160
-                        easing.type: Easing.OutCubic
-                    }
+                function show(title, names, x, y) {
+                    pending = -1;
+                    lines = names;
+                    px = x;
+                    py = y;
+                    popup = title;
+                    dialog.forceActiveFocus();
                 }
-                Keys.onEscapePressed: view.back()
-                MouseArea {
+                Hud {
                     anchors.fill: parent
+                    metrics: sizing
+                    enabled: !view.popup
+                    opened: root.opened
+                    panel: overlayWindow
+                    searching: launcher.query.length > 0
+                    onRun: command => root.run(command)
+                    onShowList: (heading, items, anchorX, anchorY) => view.show(heading, items, anchorX, anchorY)
+                    onSession: view.show("Session", [], view.width / 2, view.height / 2)
+                    onNotifications: root.run(["dunstctl", "history-pop"])
                 }
-                Flickable {
-                    anchors.fill: parent
-                    anchors.margins: 16
-                    clip: true
-                    contentHeight: body.implicitHeight
-                    Column {
-                        id: body
-                        width: parent.width
-                        spacing: 4
-                        Label {
-                            width: parent.width
-                            text: view.pending >= 0 ? view.actions[view.pending].name + "?" : view.popup
-                            color: Theme.glacier
-                            bottomPadding: 8
+                Launcher {
+                    id: launcher
+                    opened: root.opened
+                    blocked: !!view.popup
+                    visible: view.popup !== "Session"
+                    entries: DesktopEntries.applications.values.slice().sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id))
+                    iconFor: entry => entry.icon?.startsWith("/") ? "file://" + entry.icon : Quickshell.iconPath(entry.icon || "application-x-executable", "application-x-executable")
+                    metrics: sizing
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: (parent.height - height) / 2 + parent.height * 0.025 + (root.opened ? 0 : 8)
+                    Behavior on y {
+                        NumberAnimation {
+                            duration: 180
+                            easing.type: Easing.OutCubic
                         }
-                        Repeater {
-                            model: dialog.session ? (view.pending >= 0 ? ["Cancel", "Confirm"] : view.actions.map(a => a.name)) : view.lines
-                            delegate: Action {
-                                required property int index
-                                required property string modelData
-                                width: body.width
-                                text: modelData.length > 28 ? modelData.slice(0, 26) + "…" : modelData
-                                font.family: Theme.family
-                                font.pixelSize: 15
-                                enabled: dialog.session
-                                onClicked: {
-                                    if (view.pending >= 0) {
-                                        if (index === 0)
-                                            view.back();
+                    }
+                    onBack: view.back()
+                    onLaunch: entry => {
+                        root.opened = false;
+                        entry.execute();
+                    }
+                }
+
+                Rectangle {
+                    id: dialog
+                    readonly property bool session: view.popup === "Session"
+                    width: Math.min(300, view.width - 24)
+                    height: Math.min(body.implicitHeight + 32, view.height - 24)
+                    x: Math.max(12, Math.min(view.width - width - 12, view.px - width / 2))
+                    y: Math.max(12, Math.min(view.height - height - 12, view.py - (session ? height / 2 : height + 22))) + 6 * (1 - opacity)
+                    radius: 16
+                    color: "#e616181c"
+                    border.color: "#14ffffff"
+                    opacity: view.popup ? 1 : 0
+                    visible: opacity > 0
+                    enabled: !!view.popup
+                    Behavior on opacity {
+                        NumberAnimation {
+                            duration: 160
+                            easing.type: Easing.OutCubic
+                        }
+                    }
+                    Keys.onEscapePressed: view.back()
+                    MouseArea {
+                        anchors.fill: parent
+                    }
+                    Flickable {
+                        anchors.fill: parent
+                        anchors.margins: 16
+                        clip: true
+                        contentHeight: body.implicitHeight
+                        Column {
+                            id: body
+                            width: parent.width
+                            spacing: 4
+                            Label {
+                                width: parent.width
+                                text: view.pending >= 0 ? view.actions[view.pending].name + "?" : view.popup
+                                color: Theme.glacier
+                                bottomPadding: 8
+                            }
+                            Repeater {
+                                model: dialog.session ? (view.pending >= 0 ? ["Cancel", "Confirm"] : view.actions.map(a => a.name)) : view.lines
+                                delegate: Action {
+                                    required property int index
+                                    required property string modelData
+                                    width: body.width
+                                    text: modelData.length > 28 ? modelData.slice(0, 26) + "…" : modelData
+                                    font.family: Theme.family
+                                    font.pixelSize: 15
+                                    enabled: dialog.session
+                                    onClicked: {
+                                        if (view.pending >= 0) {
+                                            if (index === 0)
+                                                view.back();
+                                            else
+                                                root.run(view.actions[view.pending].cmd);
+                                        } else if (index === 0)
+                                            root.run(view.actions[0].cmd);
                                         else
-                                            root.run(view.actions[view.pending].cmd);
-                                    } else if (index === 0)
-                                        root.run(view.actions[0].cmd);
-                                    else
-                                        view.pending = index;
+                                            view.pending = index;
+                                    }
                                 }
                             }
                         }

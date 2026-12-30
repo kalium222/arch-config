@@ -7,6 +7,7 @@ QtObject {
     readonly property color ink: "#f1f4fa"
     readonly property string family: "Geist Pixel"
     readonly property string symbols: "lucide"
+    readonly property real userScale: 1.0
     readonly property int enter: 220
     readonly property int leave: 160
     readonly property int hover: 100

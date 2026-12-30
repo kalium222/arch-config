@@ -21,6 +21,12 @@ hl.config {
   decoration = decoration,
 }
 
+-- Blur only the command center overlay using the shared compositor settings.
+hl.layer_rule {
+  match = { namespace = "^quickshell-center$" },
+  blur = true,
+}
+
 -- animation
 
 ---@class animation

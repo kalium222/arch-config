@@ -3,6 +3,7 @@ import QtQuick
 
 Item {
     id: root
+    required property Metrics metrics
     required property var entries
     required property bool opened
     required property bool blocked
@@ -30,13 +31,13 @@ Item {
         selected = 0;
         input.forceActiveFocus();
     }
-    implicitWidth: 560
-    implicitHeight: 390
+    implicitWidth: metrics.launcherWidth
+    implicitHeight: metrics.inputHeight + 12 + size * metrics.rowHeight + 32
     enabled: opened && !blocked
 
     Rectangle {
         width: parent.width
-        height: 60
+        height: root.metrics.inputHeight
         radius: 18
         color: "#bf16181c"
         border.color: "#14ffffff"
@@ -44,22 +45,23 @@ Item {
             x: 20
             anchors.verticalCenter: parent.verticalCenter
             icon: Icons.search
+            size: root.metrics.statusIcon
             color: Theme.glacier
         }
         Label {
             anchors.fill: input
             visible: !input.text && !input.preeditText
             text: "Search applications"
-            font.pixelSize: 22
+            font.pixelSize: root.metrics.inputFont
             opacity: 0.52
             verticalAlignment: Text.AlignVCenter
         }
         TextInput {
             id: input
             objectName: "search"
-            x: 58
+            x: 64
             width: parent.width - x - 18
-            height: 60
+            height: root.metrics.inputHeight
             clip: true
             focus: true
             verticalAlignment: TextInput.AlignVCenter
@@ -67,7 +69,7 @@ Item {
             selectionColor: Theme.glacier
             selectedTextColor: Theme.graphite
             font.family: Theme.family
-            font.pixelSize: 22
+            font.pixelSize: root.metrics.inputFont
             cursorDelegate: Rectangle {
                 width: 2
                 color: Theme.glacier
@@ -110,16 +112,16 @@ Item {
     }
 
     Item {
-        y: 72
+        y: root.metrics.inputHeight + 12
         width: parent.width
-        height: root.size * 48
+        height: root.size * root.metrics.rowHeight
         Rectangle {
             width: parent.width
-            height: 48
+            height: root.metrics.rowHeight
             radius: 12
             visible: root.results.length > 0
             color: "#26a3bce5"
-            y: (root.selected % root.size) * 48
+            y: (root.selected % root.size) * root.metrics.rowHeight
             Behavior on y {
                 NumberAnimation {
                     duration: Theme.hover
@@ -140,7 +142,7 @@ Item {
                 required property var modelData
                 required property int index
                 width: parent.width
-                height: 48
+                height: root.metrics.rowHeight
                 y: index * height
                 radius: 12
                 color: hover.hovered ? "#0fffffff" : "transparent"
@@ -153,15 +155,16 @@ Item {
                     x: 16
                     anchors.verticalCenter: parent.verticalCenter
                     source: root.iconFor(row.modelData)
-                    sourceSize: Qt.size(28, 28)
-                    width: 28
-                    height: 28
+                    sourceSize: Qt.size(width * root.metrics.factor, height * root.metrics.factor)
+                    width: root.metrics.appIcon
+                    height: width
                     fillMode: Image.PreserveAspectFit
                 }
                 Label {
-                    x: 58
+                    x: 64
                     width: parent.width - x - 16
                     anchors.verticalCenter: parent.verticalCenter
+                    font.pixelSize: root.metrics.bodyFont
                     text: row.modelData.name
                     color: root.selected % root.size === row.index ? Theme.glacier : Theme.ink
                 }
@@ -182,7 +185,7 @@ Item {
         anchors.rightMargin: 16
         anchors.bottom: parent.bottom
         visible: root.results.length > 0
-        font.pixelSize: 12
+        font.pixelSize: 14
         opacity: 0.65
         text: (root.page + 1) + "  /  " + Math.ceil(root.results.length / root.size)
     }

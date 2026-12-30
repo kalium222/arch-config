@@ -1,30 +1,54 @@
 import QtQuick
 
-Action {
+Column {
     id: ring
+    required property Metrics metrics
     required property real fraction
-    width: 48
-    height: 48
-    radius: 24
-    iconSize: 18
-    onFractionChanged: canvas.requestPaint()
-    Canvas {
-        id: canvas
-        anchors.fill: parent
-        onPaint: {
-            const ctx = getContext("2d");
-            ctx.reset();
-            ctx.lineWidth = 2;
-            ctx.lineCap = "round";
-            ctx.strokeStyle = "#41454c";
-            ctx.beginPath();
-            ctx.arc(24, 24, 22, 0, 2 * Math.PI);
-            ctx.stroke();
-            const start = -Math.PI / 2;
-            ctx.strokeStyle = Theme.glacier;
-            ctx.beginPath();
-            ctx.arc(24, 24, 22, start, start + 2 * Math.PI * Math.max(0, Math.min(1, ring.fraction)));
-            ctx.stroke();
+    required property string icon
+    property bool interactive: false
+    signal clicked
+    spacing: 8
+    Action {
+        width: ring.metrics.gauge
+        height: width
+        radius: width / 2
+        icon: ring.icon
+        iconSize: ring.metrics.statusIcon
+        enabled: ring.interactive
+        onClicked: ring.clicked()
+        Canvas {
+            id: canvas
+            anchors.centerIn: parent
+            width: 2 * parent.width
+            height: width
+            scale: 0.5
+            property real progress: Math.max(0, Math.min(1, ring.fraction))
+            onProgressChanged: requestPaint()
+            onCanvasSizeChanged: requestPaint()
+            onPaint: {
+                const ctx = getContext("2d");
+                ctx.reset();
+                const mid = canvasSize.width / 2;
+                ctx.lineWidth = 3 / scale;
+                ctx.lineCap = "round";
+                const radius = mid - ctx.lineWidth;
+                ctx.strokeStyle = "#42ffffff";
+                ctx.beginPath();
+                ctx.arc(mid, mid, radius, 0, 2 * Math.PI);
+                ctx.stroke();
+                if (progress <= 0)
+                    return;
+                const start = -Math.PI / 2;
+                ctx.strokeStyle = Theme.glacier;
+                ctx.beginPath();
+                ctx.arc(mid, mid, radius, start, start + 2 * Math.PI * progress);
+                ctx.stroke();
+            }
         }
+    }
+    Label {
+        anchors.horizontalCenter: parent.horizontalCenter
+        text: Math.round(ring.fraction * 100) + "%"
+        opacity: 0.88
     }
 }

@@ -25,22 +25,22 @@ qs -p "$PWD/.config/quickshell/shell.qml" ipc call center toggle
 qs -p "$PWD/.config/quickshell/shell.qml" ipc call center close
 ```
 
-第一条切换显示，第二条可从外部强制收起。Esc 逐层返回。停止试运行可在第一个终端按 Ctrl+C。后续 Super 绑定应调用 toggle，先处理原 Rofi 绑定冲突。图层命名空间为 `quickshell-center`，轻模糊需另配 Hyprland 图层规则。
+第一条切换显示，第二条可从外部强制收起。Esc 逐层返回。停止试运行可在第一个终端按 Ctrl+C。后续 Super 绑定应调用 toggle，先处理原 Rofi 绑定冲突。图层命名空间为 `quickshell-center`，仓库的 `hypr/decoration.lua` 已按此名称启用模糊。确保该文件已加载，执行 `hyprctl reload`，再用 `hyprctl configerrors` 检查。模糊强度沿用全局 size 3、passes 1。
 
 ## 使用
 
 - 键入应用名的连续子串。↑ ↓ 选项，PageUp / PageDown 或滚轮翻页，Ctrl+U 清空，Enter 或单击启动。空查询展示全部可见应用。
-- 在当前聚焦的显示器打开。小于 1280 × 620 逻辑像素的输出只显示 Launcher。
+- 在当前聚焦的显示器打开。按当前窗口的逻辑尺寸缩放，不重复乘 Hyprland scale。3440 × 1440 下布局宽 2560、搜索框宽 800。3840 × 2400 在 scale 2 下布局宽 1920、搜索框宽 600。可在 Theme.qml 调整 userScale，小屏会限制放大倍数以容纳两侧内容。
 - 左侧为时间、日期、当前显示器已有工作区及 MPRIS 播放器。工作区按编号从上到下排列，点击切换，播放按钮控制首个正在播放的播放器或列表首项。
-- 右侧显示音量、背光、电池、网络和蓝牙。缺少对应设备时隐藏仪表。音量打开 pavucontrol，网络和蓝牙分别通过 Ghostty 打开 nmtui、bluetui。背光用 brightnessctl 查询。
+- 右侧显示音量、背光、电池百分比、网络名称和蓝牙连接数。缺少对应设备时隐藏仪表。音量打开 pavucontrol，网络和蓝牙分别通过 Ghostty 打开 nmtui、bluetui。背光用 brightnessctl 查询。
 - 点击活动图标查看 PipeWire 来源。流存在不保证设备正在采样。屏幕捕获仅按 portal 节点估计，可能遗漏或无法还原应用名，不宜作为隐私保证。
-- 托盘支持左键、右键菜单、中键和滚轮。右上角调用 dunstctl history-pop。右下角会话操作会真实执行，锁屏直接生效，其余需点击确认。
+- 托盘默认显示提亮的灰度图标，悬停时恢复原色。Qt 软件渲染时保留原色。支持左键、右键菜单、中键和滚轮。右上角调用 dunstctl history-pop。右下角会话操作会真实执行，锁屏直接生效，其余需点击确认。
 - 建议安装 Geist Pixel 和 Papirus，中文依赖系统 LXGW 字体回退。无需 Python 或 PySide。
 
 ## 文件与边界
 
 - shell.qml 管理窗口、IPC、焦点、启动、会话和弹层。
 - Launcher.qml 管理过滤、分页和输入。Hud.qml 绑定系统服务。
-- Theme.qml、Label.qml、Action.qml、Gauge.qml 提供共用样式和组件。
+- Metrics.qml 管理布局和尺寸。Theme.qml、Label.qml、Action.qml、Gauge.qml 提供共用样式和组件。
 
-本轮未接管通知服务，未增加常态边缘提示或修改合成器。托盘原生菜单、焦点交接、混合 DPI 和设备数据需要在目标机器上验证。若主分支仍在运行旧 Bar，独立试运行不会关闭它。
+本轮未接管通知服务，未增加常态边缘提示。托盘原生菜单、焦点交接、混合 DPI 和设备数据需要在目标机器上验证。若主分支仍在运行旧 Bar，独立试运行不会关闭它。
