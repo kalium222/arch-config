@@ -90,36 +90,49 @@ Item {
                 text: Qt.formatDate(clock.date, "dddd, MMM d")
             }
         }
-        Row {
-            y: left.height * 0.55 - 16
-            Repeater {
-                model: Hyprland.workspaces.values.filter(w => w.id > 0 && w.monitor === Hyprland.monitorFor(hud.panel.screen)).sort((a, b) => a.id - b.id)
-                delegate: Item {
-                    id: workspace
-                    required property var modelData
-                    height: 32
-                    width: dot.width + 12
-                    Rectangle {
-                        id: dot
-                        anchors.centerIn: parent
-                        height: 8
-                        width: workspace.modelData.active ? 24 : 8
-                        radius: 4
-                        color: workspace.modelData.urgent ? "#eda693" : workspace.modelData.active ? Theme.glacier : Theme.ink
-                        opacity: workspace.modelData.active || over.hovered ? 1 : workspace.modelData.toplevels.values.length ? 0.65 : 0.24
-                        Behavior on width {
-                            NumberAnimation {
-                                duration: 180
-                                easing.type: Easing.OutCubic
-                            }
+        ListView {
+            id: workspaces
+            readonly property int slotHeight: 28
+            width: 32
+            height: Math.min(count * slotHeight, left.height * 0.26)
+            y: left.height * 0.55 - height / 2
+            orientation: ListView.Vertical
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            currentIndex: model.findIndex(w => w.active)
+            function revealCurrent() {
+                if (currentIndex >= 0)
+                    positionViewAtIndex(currentIndex, ListView.Contain)
+            }
+            onCurrentIndexChanged: Qt.callLater(revealCurrent)
+            onHeightChanged: Qt.callLater(revealCurrent)
+            onModelChanged: Qt.callLater(revealCurrent)
+            model: Hyprland.workspaces.values.filter(w => w.id > 0 && w.monitor === Hyprland.monitorFor(hud.panel.screen)).sort((a, b) => a.id - b.id)
+            delegate: Item {
+                id: workspace
+                required property var modelData
+                height: workspaces.slotHeight
+                width: workspaces.width
+                Rectangle {
+                    id: dot
+                    anchors.centerIn: parent
+                    width: 8
+                    height: workspace.modelData.active ? 24 : 8
+                    radius: 4
+                    color: workspace.modelData.urgent ? "#eda693" : workspace.modelData.active ? Theme.glacier : Theme.ink
+                    opacity: workspace.modelData.active || over.hovered ? 1 : workspace.modelData.toplevels.values.length ? 0.65 : 0.24
+                    Behavior on height {
+                        NumberAnimation {
+                            duration: 180
+                            easing.type: Easing.OutCubic
                         }
                     }
-                    HoverHandler {
-                        id: over
-                    }
-                    TapHandler {
-                        onTapped: workspace.modelData.activate()
-                    }
+                }
+                HoverHandler {
+                    id: over
+                }
+                TapHandler {
+                    onTapped: workspace.modelData.activate()
                 }
             }
         }
