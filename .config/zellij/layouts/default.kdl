@@ -1,11 +1,4 @@
 layout {
-    tab name="btop" {
-        pane
-    }
-    tab focus=true split_direction="vertical" {
-        pane
-        pane
-    }
     default_tab_template {
         children
         pane size=1 {
