@@ -39,7 +39,7 @@ Nocturnal Ethereal Modernism · Soft Geometric。中央优先，左侧以字号�
 
 ## 材质与动效
 
-Geist 用于 Shell，中文回退 LXGW。Graphite #16181C，Glacier #A3BCE5。全屏 Graphite 45% 加轻度合成器模糊。输入框 75% 圆角 18，Popover 90% 圆角 16，两者白边 8%。选中 Glacier 15%，悬停白色 6%，圆角 12。列表和外围默认透明，不加外发光或重阴影。
+Shell 文字使用 Geist Pixel，中文回退 LXGW。界面图标使用 Lucide 字体，应用图标使用 Papirus，托盘保留应用提供的图标。Graphite #16181C，Glacier #A3BCE5。全屏 Graphite 45% 加轻度合成器模糊。输入框 75% 圆角 18，Popover 90% 圆角 16，两者白边 8%。选中 Glacier 15%，悬停白色 6%，圆角 12。列表和外围默认透明，不加外发光或重阴影。
 
 | 动作 | 时长 | 轨迹 |
 | --- | --- | --- |

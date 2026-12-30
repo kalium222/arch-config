@@ -167,15 +167,15 @@ Item {
             }
             Row {
                 Action {
-                    text: "󰒮"
+                    icon: Icons.skipBack
                     onClicked: hud.player?.previous()
                 }
                 Action {
-                    text: hud.player?.isPlaying ? "󰏤" : "󰐊"
+                    icon: hud.player?.isPlaying ? Icons.pause : Icons.play
                     onClicked: hud.player?.togglePlaying()
                 }
                 Action {
-                    text: "󰒭"
+                    icon: Icons.skipForward
                     onClicked: hud.player?.next()
                 }
             }
@@ -193,30 +193,30 @@ Item {
             opacity: 0.8
             Gauge {
                 visible: !!hud.sink?.audio
-                text: hud.sink?.audio?.muted ? "󰖁" : "󰕾"
+                icon: hud.sink?.audio?.muted ? Icons.volumeX : Icons.volume2
                 fraction: hud.sink?.audio?.volume ?? 0
                 onClicked: hud.run(["pavucontrol"])
             }
             Gauge {
                 visible: hud.brightness >= 0
-                text: "󰃠"
+                icon: Icons.sun
                 fraction: hud.brightness
             }
             Gauge {
                 visible: hud.battery?.isPresent ?? false
-                text: "󰁹"
+                icon: Icons.battery
                 fraction: hud.battery?.percentage ?? 0
             }
         }
         Row {
             y: right.height * 0.40 - 20
             Action {
-                text: "󰖩"
+                icon: Icons.wifi
                 opacity: Networking.devices.values.some(d => d.connected) ? 0.85 : 0.35
                 onClicked: hud.run(["ghostty", "-e", "nmtui"])
             }
             Action {
-                text: "󰂯"
+                icon: Icons.bluetooth
                 opacity: Bluetooth.defaultAdapter?.enabled ? 0.85 : 0.35
                 onClicked: hud.run(["ghostty", "-e", "bluetui"])
             }
@@ -230,7 +230,7 @@ Item {
                     required property string modelData
                     readonly property var names: hud.sources(modelData)
                     visible: names.length > 0
-                    text: ["󰐊", "󰍬", "󰹑"][index]
+                    icon: [Icons.play, Icons.mic, Icons.screenShare][index]
                     ink: index ? Theme.glacier : Theme.ink
                     onClicked: hud.showList(modelData, names, right.x, right.height * 0.57)
                 }
@@ -284,13 +284,13 @@ Item {
     Action {
         x: hud.width * 0.94 - 20
         y: hud.height * 0.08 - 20
-        text: "󰂚"
+        icon: Icons.bell
         onClicked: hud.notifications()
     }
     Action {
         x: hud.width * 0.94 - 20
         y: hud.height * 0.92 - 20
-        text: "󰐥"
+        icon: Icons.power
         opacity: 0.65
         onClicked: hud.session()
     }

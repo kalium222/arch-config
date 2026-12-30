@@ -40,12 +40,10 @@ Item {
         radius: 18
         color: "#bf16181c"
         border.color: "#14ffffff"
-        Label {
+        Icon {
             x: 20
             anchors.verticalCenter: parent.verticalCenter
-            font.family: Theme.symbols
-            font.pixelSize: 22
-            text: ""
+            icon: Icons.search
             color: Theme.glacier
         }
         Label {

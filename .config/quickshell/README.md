@@ -2,7 +2,13 @@
 
 [设计与验收](DESIGN.md) · Hyprland / Wayland · 原生 QML
 
-本分支替换整个 Quickshell 目录。启动后默认隐藏，不再加载 Bar。原有 Hyprland 启动项、快捷键、Rofi、Dunst 和包列表均未修改。仓库同步脚本会逐文件链接，试用时建议在独立 checkout 中按路径启动，避免影响现有桌面。
+本分支替换整个 Quickshell 目录。启动后默认隐藏，不再加载 Bar。原有 Hyprland 启动项、快捷键、Rofi 和 Dunst 均未修改，packages.txt 新增 ttf-lucide-font。仓库同步脚本会逐文件链接，试用时建议在独立 checkout 中按路径启动，避免影响现有桌面。
+
+## 图标字体
+
+首次使用前执行 `paru -S --needed ttf-lucide-font`，用 `fc-match -f '%{family}\n' lucide` 确认返回 lucide。安装后重启已有的 Quickshell 进程。
+
+Shell 图标从 Icons.qml 取码位，由 Icon.qml 渲染。新增图标时查 [lucide-static 的码位表](https://unpkg.com/lucide-static@1.97.0/font/codepoints.json)。应用列表继续使用 Papirus，托盘显示应用提供的图标。
 
 ## 试运行
 
@@ -29,7 +35,7 @@ qs -p "$PWD/.config/quickshell/shell.qml" ipc call center close
 - 右侧显示音量、背光、电池、网络和蓝牙。缺少对应设备时隐藏仪表。音量打开 pavucontrol，网络和蓝牙分别通过 Ghostty 打开 nmtui、bluetui。背光用 brightnessctl 查询。
 - 点击活动图标查看 PipeWire 来源。流存在不保证设备正在采样。屏幕捕获仅按 portal 节点估计，可能遗漏或无法还原应用名，不宜作为隐私保证。
 - 托盘支持左键、右键菜单、中键和滚轮。右上角调用 dunstctl history-pop。右下角会话操作会真实执行，锁屏直接生效，其余需点击确认。
-- 建议安装 Geist，图标使用 CaskaydiaCove Nerd Font 和 Papirus，中文依赖系统 LXGW 字体回退。无需 Python 或 PySide。
+- 建议安装 Geist Pixel 和 Papirus，中文依赖系统 LXGW 字体回退。无需 Python 或 PySide。
 
 ## 文件与边界
 

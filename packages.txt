@@ -102,6 +102,7 @@ timeshift
 tlp
 tree-sitter-cli
 ttf-cascadia-code-nerd
+ttf-lucide-font
 ttf-lxgw-wenkai
 ttf-monofur-nerd
 ttf-noto-emoji-monochrome

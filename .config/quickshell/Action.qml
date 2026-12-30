@@ -4,7 +4,9 @@ Rectangle {
     id: root
     property alias text: caption.text
     property alias font: caption.font
-    property alias ink: caption.color
+    property string icon: ""
+    property alias iconSize: glyph.size
+    property alias ink: glyph.color
     signal clicked
     implicitWidth: Math.max(40, caption.implicitWidth + 18)
     implicitHeight: 40
@@ -15,11 +17,16 @@ Rectangle {
             duration: Theme.hover
         }
     }
+    Icon {
+        id: glyph
+        anchors.centerIn: parent
+        icon: root.icon
+        visible: icon !== ""
+    }
     Label {
         id: caption
         anchors.centerIn: parent
-        font.family: Theme.symbols
-        font.pixelSize: 22
+        visible: root.icon === ""
     }
     HoverHandler {
         id: hover

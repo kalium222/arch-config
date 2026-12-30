@@ -6,7 +6,7 @@ Action {
     width: 48
     height: 48
     radius: 24
-    font.pixelSize: 18
+    iconSize: 18
     onFractionChanged: canvas.requestPaint()
     Canvas {
         id: canvas
