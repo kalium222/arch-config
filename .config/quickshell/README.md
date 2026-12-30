@@ -1,0 +1,40 @@
+# Quickshell Command Center
+
+[设计与验收](DESIGN.md) · Hyprland / Wayland · 原生 QML
+
+本分支替换整个 Quickshell 目录。启动后默认隐藏，不再加载 Bar。原有 Hyprland 启动项、快捷键、Rofi、Dunst 和包列表均未修改。仓库同步脚本会逐文件链接，试用时建议在独立 checkout 中按路径启动，避免影响现有桌面。
+
+## 试运行
+
+在仓库根目录执行，保持该终端运行。
+
+```sh
+qs -p "$PWD/.config/quickshell/shell.qml"
+```
+
+在同一目录的另一个终端调用。已通过同一路径启动时无需重复启动。
+
+```sh
+qs -p "$PWD/.config/quickshell/shell.qml" ipc call center toggle
+qs -p "$PWD/.config/quickshell/shell.qml" ipc call center close
+```
+
+第一条切换显示，第二条可从外部强制收起。Esc 逐层返回。停止试运行可在第一个终端按 Ctrl+C。后续 Super 绑定应调用 toggle，先处理原 Rofi 绑定冲突。图层命名空间为 `quickshell-center`，轻模糊需另配 Hyprland 图层规则。
+
+## 使用
+
+- 键入应用名的连续子串。↑ ↓ 选项，PageUp / PageDown 或滚轮翻页，Ctrl+U 清空，Enter 或单击启动。空查询展示全部可见应用。
+- 在当前聚焦的显示器打开。小于 1280 × 620 逻辑像素的输出只显示 Launcher。
+- 左侧为时间、日期、当前显示器已有工作区及 MPRIS 播放器。点击工作区切换，播放按钮控制首个正在播放的播放器或列表首项。
+- 右侧显示音量、背光、电池、网络和蓝牙。缺少对应设备时隐藏仪表。音量打开 pavucontrol，网络和蓝牙分别通过 Ghostty 打开 nmtui、bluetui。背光用 brightnessctl 查询。
+- 点击活动图标查看 PipeWire 来源。流存在不保证设备正在采样。屏幕捕获仅按 portal 节点估计，可能遗漏或无法还原应用名，不宜作为隐私保证。
+- 托盘支持左键、右键菜单、中键和滚轮。右上角调用 dunstctl history-pop。右下角会话操作会真实执行，锁屏直接生效，其余需点击确认。
+- 建议安装 Geist，图标使用 CaskaydiaCove Nerd Font 和 Papirus，中文依赖系统 LXGW 字体回退。无需 Python 或 PySide。
+
+## 文件与边界
+
+- shell.qml 管理窗口、IPC、焦点、启动、会话和弹层。
+- Launcher.qml 管理过滤、分页和输入。Hud.qml 绑定系统服务。
+- Theme.qml、Label.qml、Action.qml、Gauge.qml 提供共用样式和组件。
+
+本轮未接管通知服务，未增加常态边缘提示或修改合成器。托盘原生菜单、焦点交接、混合 DPI 和设备数据需要在目标机器上验证。若主分支仍在运行旧 Bar，独立试运行不会关闭它。
