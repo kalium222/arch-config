@@ -68,6 +68,7 @@ neovim
 networkmanager
 nix
 nmap
+noto-fonts
 noto-fonts-emoji
 ntfs-3g
 obs-studio
@@ -103,6 +104,7 @@ tree-sitter-cli
 ttf-cascadia-code-nerd
 ttf-lxgw-wenkai
 ttf-monofur-nerd
+ttf-noto-emoji-monochrome
 unzip
 upower
 usbutils
