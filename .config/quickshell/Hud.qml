@@ -103,15 +103,18 @@ Item {
             orientation: ListView.Vertical
             clip: true
             boundsBehavior: Flickable.StopAtBounds
-            currentIndex: model.findIndex(w => w.active)
+            currentIndex: workspaceList.findIndex(w => w.active)
             function revealCurrent() {
                 if (currentIndex >= 0)
                     positionViewAtIndex(currentIndex, ListView.Contain);
             }
             onCurrentIndexChanged: Qt.callLater(revealCurrent)
             onHeightChanged: Qt.callLater(revealCurrent)
-            onModelChanged: Qt.callLater(revealCurrent)
-            model: Hyprland.workspaces.values.filter(w => w.id > 0 && w.monitor === Hyprland.monitorFor(hud.panel.screen)).sort((a, b) => a.id - b.id)
+            onWorkspaceListChanged: Qt.callLater(revealCurrent)
+            readonly property var workspaceList: Hyprland.workspaces.values.filter(w => w.id > 0 && w.monitor === Hyprland.monitorFor(hud.panel.screen)).sort((a, b) => a.id - b.id)
+            model: ScriptModel {
+                values: workspaces.workspaceList
+            }
             delegate: Item {
                 id: workspace
                 required property var modelData
