@@ -87,7 +87,6 @@ Item {
                 // next/prev
                 case Qt.Key_Tab:
                 case Qt.Key_Down:
-                    console.log(`${Quickshell.iconPath(root.filteredEntries[root.selected].icon)}`)
                     root.move(1);
                     break;
                 case Qt.Key_Backtab:
