@@ -9,6 +9,8 @@ import Quickshell.Hyprland
 ShellRoot {
     id: root
     property bool opened: false
+
+    // set monitor, reset window state, control `opened`
     function toggle() {
         if (opened) {
             opened = false;
@@ -19,8 +21,8 @@ ShellRoot {
         if (target)
             overlayWindow.screen = target;
         view.clearPopup();
-        root.opened = true;
         launcher.reset();
+        opened = true;
     }
     function run(command) {
         root.opened = false;
@@ -46,7 +48,7 @@ ShellRoot {
         }
         exclusionMode: ExclusionMode.Ignore
         color: "transparent"
-        visible: root.opened || shade.opacity > 0
+        visible: shade.opacity > 0.001
         WlrLayershell.namespace: "quickshell-center"
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.keyboardFocus: root.opened ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
@@ -78,6 +80,7 @@ ShellRoot {
                 width: sizing.layoutWidth / scale
                 height: sizing.layoutHeight / scale
                 scale: sizing.factor
+
                 property string popup: ""
                 property var lines: []
                 property real px: 0
@@ -143,8 +146,6 @@ ShellRoot {
                     opened: root.opened
                     blocked: !!view.popup
                     visible: view.popup !== "Session"
-                    entries: DesktopEntries.applications.values.slice().sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id))
-                    iconFor: entry => entry.icon?.startsWith("/") ? "file://" + entry.icon : Quickshell.iconPath(entry.icon || "application-x-executable", "application-x-executable")
                     metrics: sizing
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: (parent.height - height) / 2 + parent.height * 0.025 + (root.opened ? 0 : 8)
