@@ -143,10 +143,17 @@ ShellRoot {
                 }
                 Launcher {
                     id: launcher
+                    metrics: sizing
                     opened: root.opened
                     blocked: !!view.popup
-                    visible: view.popup !== "Session"
-                    metrics: sizing
+                    visible: opacity > 0.001
+                    opacity: view.popup === "Session" ? 0 : 1
+                    Behavior on opacity {
+                        NumberAnimation {
+                            duration: 180
+                            easing.type: Easing.OutCubic
+                        }
+                    }
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: (parent.height - height) / 2 + parent.height * 0.025 + (root.opened ? 0 : 8)
                     Behavior on y {
