@@ -9,8 +9,8 @@ hl.env("HYPRCURSOR_SIZE", "24")
 local decoration = {
   rounding = 14,
   rounding_power = 3.0,
-  active_opacity = 0.94,
-  inactive_opacity = 0.88,
+  active_opacity = 0.90,
+  inactive_opacity = 0.80,
   shadow = {
     enabled = true,
     range = 18,
@@ -27,12 +27,6 @@ local decoration = {
 
 hl.config {
   decoration = decoration,
-}
-
--- Emphasize focus without thickening inactive window borders.
-hl.window_rule {
-  match = { focus = true },
-  border_size = 2,
 }
 
 -- Blur only the command center overlay using the shared compositor settings.

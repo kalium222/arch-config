@@ -1,7 +1,7 @@
 -- general config
 
 local general = {
-  border_size = 1,
+  border_size = 2,
   gaps_in = 6,
   gaps_out = 16,
   col = {
