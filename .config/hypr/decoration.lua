@@ -7,13 +7,21 @@ hl.env("HYPRCURSOR_SIZE", "24")
 
 -- decoration
 local decoration = {
-  rounding = 10,
-  active_opacity = 0.9,
-  inactive_opacity = 0.8,
+  rounding = 14,
+  rounding_power = 3.0,
+  active_opacity = 1.0,
+  inactive_opacity = 0.96,
+  shadow = {
+    enabled = true,
+    range = 18,
+    render_power = 3,
+    color = "rgba(00000055)",
+  },
   blur = {
     enabled = true,
-    size = 3,
-    passes = 1,
+    size = 6,
+    passes = 2,
+    vibrancy = 0.0,
   },
 }
 
@@ -48,9 +56,9 @@ hl.curve("quick", { type = "bezier", points = { { 0.1, 0 }, { 0.4, 1 } } })
 for _, a in ipairs(animations) do
   hl.animation {
     leaf = a[1],
-    enabled = a[2] or true,
-    speed = a[3] or 10,
-    bezier = a[4] or "default",
+    enabled = a[2] ~= false,
+    speed = a.speed or 10,
+    bezier = a.curve or "default",
     style = a.style,
   }
 end
