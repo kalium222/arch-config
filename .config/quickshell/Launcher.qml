@@ -78,14 +78,25 @@ Item {
                 if (input.inputMethodComposing)
                     return;
                 switch (event.key) {
-                case Qt.Key_Escape:
-                    root.back();
-                    break;
+                // next/prev
+                case Qt.Key_Tab:
                 case Qt.Key_Down:
                     root.move(1);
                     break;
+                case Qt.Key_Backtab:
                 case Qt.Key_Up:
                     root.move(-1);
+                    break;
+                // page+/-
+                case Qt.Key_Equal:
+                    if (!(event.modifiers === Qt.ControlModifier))
+                        return;
+                    root.move(root.size);
+                    break;
+                case Qt.Key_Minus:
+                    if (!(event.modifiers === Qt.ControlModifier))
+                        return;
+                    root.move(-root.size);
                     break;
                 case Qt.Key_PageDown:
                     root.move(root.size);
@@ -93,15 +104,15 @@ Item {
                 case Qt.Key_PageUp:
                     root.move(-root.size);
                     break;
+                // launch app
                 case Qt.Key_Return:
                 case Qt.Key_Enter:
                     if (!event.isAutoRepeat && root.results.length)
                         root.launch(root.results[root.selected]);
                     break;
-                case Qt.Key_U:
-                    if (!(event.modifiers & Qt.ControlModifier))
-                        return;
-                    input.clear();
+                // quit
+                case Qt.Key_Escape:
+                    root.back();
                     break;
                 default:
                     return;
