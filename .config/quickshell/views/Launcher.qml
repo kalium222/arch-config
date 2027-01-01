@@ -1,6 +1,8 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
+import qs.theme
+import qs.components
 
 Item {
     id: root

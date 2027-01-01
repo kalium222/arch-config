@@ -1,4 +1,5 @@
 import QtQuick
+import qs.theme
 
 Text {
     color: Theme.ink

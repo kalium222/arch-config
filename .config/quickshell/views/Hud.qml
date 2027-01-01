@@ -10,6 +10,8 @@ import Quickshell.Services.Pipewire
 import Quickshell.Services.UPower
 import Quickshell.Services.Mpris
 import Quickshell.Services.SystemTray
+import qs.theme
+import qs.components
 
 Item {
     id: hud
