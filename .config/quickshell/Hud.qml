@@ -18,7 +18,7 @@ Item {
     required property bool opened
     required property bool searching
     signal run(var command)
-    signal showList(string heading, var items, real anchorX, real anchorY)
+    signal showList(string heading, real anchorX, real anchorY)
     signal session
     signal notifications
     property real reveal: opened ? 1 : 0
@@ -40,17 +40,56 @@ Item {
     readonly property var player: players.find(p => p.isPlaying) ?? players[0] ?? null
     readonly property var sink: Pipewire.defaultAudioSink
     readonly property var battery: UPower.displayDevice
-    readonly property var streams: opened ? Pipewire.nodes.values.filter(n => n.isStream || n.name.includes("xdg-desktop-portal")) : []
+    readonly property var links: opened || reveal > 0 ? Pipewire.linkGroups.values : []
+    readonly property var activeLinks: links.filter(link => link.state === PwLinkState.Active)
     PwObjectTracker {
-        objects: hud.sink ? [hud.sink, ...hud.streams] : hud.streams
+        objects: {
+            const objects = new Set(hud.links);
+            for (const link of hud.links) {
+                objects.add(link.source);
+                objects.add(link.target);
+            }
+            objects.add(hud.sink);
+            return Array.from(objects).filter(object => object != null);
+        }
     }
+
+    // Return the application endpoint, not the device or portal supplying it.
+    function activityNode(kind, link) {
+        const source = link.source;
+        const target = link.target;
+        if (!source || !target)
+            return null;
+
+        const sourceClass = source.properties?.["media.class"];
+        const targetClass = target.properties?.["media.class"];
+        switch (kind) {
+        case "Playback":
+            return sourceClass === "Stream/Output/Audio" ? source : null;
+        case "Microphone":
+            return sourceClass === "Audio/Source"
+                && targetClass === "Stream/Input/Audio" ? target : null;
+        case "Screen": {
+            if (sourceClass !== "Video/Source")
+                return null;
+            const role = source.properties?.["media.role"];
+            // XDPH creates Video/Source nodes without a media.role.
+            const xdph = !role && (source.name ?? "").startsWith("xdph-streaming-");
+            return role === "Screen" || xdph ? target : null;
+        }
+        default:
+            return null;
+        }
+    }
+
     function sources(kind) {
-        return streams.filter(n => {
-            const cls = n.properties?.["media.class"];
-            if (kind === "Screen")
-                return cls === "Video/Source" && n.name.includes("xdg-desktop-portal");
-            return cls === (kind === "Microphone" ? "Stream/Input/Audio" : "Stream/Output/Audio");
-        }).map(n => n.properties?.["application.name"] || n.description || n.name);
+        const names = new Set();
+        for (const link of activeLinks) {
+            const node = activityNode(kind, link);
+            if (node)
+                names.add(node.properties?.["application.name"] || node.description || node.name || "Unknown application");
+        }
+        return Array.from(names);
     }
 
     property real brightness: -1
@@ -292,7 +331,7 @@ Item {
                     iconSize: hud.metrics.statusIcon
                     icon: [Icons.play, Icons.mic, Icons.screenShare][index]
                     ink: index ? Theme.glacier : Theme.ink
-                    onClicked: hud.showList(modelData, names, right.x + x + width / 2, right.y + activity.y)
+                    onClicked: hud.showList(modelData, right.x + x + width / 2, right.y + activity.y)
                 }
             }
         }

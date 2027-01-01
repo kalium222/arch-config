@@ -33,7 +33,7 @@ qs -p "$PWD/.config/quickshell/shell.qml" ipc call center close
 - 在当前聚焦的显示器打开。按当前窗口的逻辑尺寸缩放，不重复乘 Hyprland scale。3440 × 1440 下布局宽 2560、搜索框宽 800。3840 × 2400 在 scale 2 下布局宽 1920、搜索框宽 600。可在 Theme.qml 调整 userScale，小屏会限制放大倍数以容纳两侧内容。
 - 左侧为时间、日期、当前显示器已有工作区及 MPRIS 播放器。工作区按编号从上到下排列，点击切换，播放按钮控制首个正在播放的播放器或列表首项。
 - 右侧显示音量、背光、电池百分比、网络名称和蓝牙连接数。缺少对应设备时隐藏仪表。音量打开 pavucontrol，网络和蓝牙分别通过 Ghostty 打开 nmtui、bluetui。背光用 brightnessctl 查询。
-- 点击活动图标查看 PipeWire 来源。流存在不保证设备正在采样。屏幕捕获仅按 portal 节点估计，可能遗漏或无法还原应用名，不宜作为隐私保证。
+- 点击活动图标查看活跃 PipeWire 连接的应用端点，列表随连接状态更新。麦克风仅匹配 Audio/Source 到音频采集流的直接连接；屏幕匹配 Video/Source 的 Screen role，兼容 XDPH 未设置 role 的 xdph-streaming- 节点。虚拟设备、间接连接、非 PipeWire 捕获及不可见节点可能导致遗漏或误判；不宜作为隐私保证。
 - 托盘默认显示提亮的灰度图标，悬停时恢复原色。Qt 软件渲染时保留原色。支持左键、右键菜单、中键和滚轮。右上角调用 dunstctl history-pop。右下角会话操作会真实执行，锁屏直接生效，其余需点击确认。
 - 建议安装 Geist Pixel 和 Papirus，中文依赖系统 LXGW 字体回退。无需 Python 或 PySide。
 

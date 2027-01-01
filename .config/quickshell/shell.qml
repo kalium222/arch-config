@@ -130,6 +130,7 @@ ShellRoot {
                     dialog.forceActiveFocus();
                 }
                 Hud {
+                    id: hud
                     anchors.fill: parent
                     metrics: sizing
                     enabled: !view.popup
@@ -137,7 +138,10 @@ ShellRoot {
                     panel: overlayWindow
                     searching: launcher.query.length > 0
                     onRun: command => root.run(command)
-                    onShowList: (heading, items, anchorX, anchorY) => view.show(heading, items, anchorX, anchorY)
+                    onShowList: (heading, anchorX, anchorY) => {
+                        view.show(heading, [], anchorX, anchorY);
+                        view.lines = Qt.binding(() => hud.sources(heading));
+                    }
                     onSession: view.show("Session", [], view.width / 2, view.height / 2)
                     onNotifications: root.run(["dunstctl", "history-pop"])
                 }
@@ -208,7 +212,7 @@ ShellRoot {
                                 bottomPadding: 8
                             }
                             Repeater {
-                                model: dialog.session ? (view.pending >= 0 ? ["Cancel", "Confirm"] : view.actions.map(a => a.name)) : view.lines
+                                model: dialog.session ? (view.pending >= 0 ? ["Cancel", "Confirm"] : view.actions.map(a => a.name)) : (view.lines.length ? view.lines : ["No active streams"])
                                 delegate: Action {
                                     required property int index
                                     required property string modelData
