@@ -8,6 +8,7 @@ import Quickshell.Hyprland
 import qs.theme
 import qs.components
 import qs.views
+import qs.services
 
 ShellRoot {
     id: root
@@ -39,6 +40,12 @@ ShellRoot {
         function close(): void {
             root.opened = false;
         }
+    }
+
+    NotificationToast {}
+    onOpenedChanged: {
+        if (!opened)
+            trayMenu.close();
     }
 
     PanelWindow {
@@ -136,23 +143,23 @@ ShellRoot {
                     id: hud
                     anchors.fill: parent
                     metrics: sizing
-                    enabled: !view.popup
+                    enabled: !view.popup && !trayMenu.opened
                     opened: root.opened
                     panel: overlayWindow
                     searching: launcher.query.length > 0
                     onRun: command => root.run(command)
                     onShowList: (heading, anchorX, anchorY) => {
                         view.show(heading, [], anchorX, anchorY);
-                        view.lines = Qt.binding(() => hud.sources(heading));
+                        view.lines = Qt.binding(() => Activities.sources(heading));
                     }
                     onSession: view.show("Session", [], view.width / 2, view.height / 2)
-                    onNotifications: root.run(["dunstctl", "history-pop"])
+                    onShowMenu: (item, x, y) => trayMenu.open(item, x, y)
                 }
                 Launcher {
                     id: launcher
                     metrics: sizing
                     opened: root.opened
-                    blocked: !!view.popup
+                    blocked: !!view.popup || trayMenu.opened
                     visible: opacity > 0.001
                     opacity: view.popup === "Session" ? 0 : 1
                     Behavior on opacity {
@@ -239,6 +246,12 @@ ShellRoot {
                             }
                         }
                     }
+                }
+
+                TrayMenu {
+                    id: trayMenu
+                    anchors.fill: parent
+                    onDismissed: launcher.forceInput()
                 }
             }
         }

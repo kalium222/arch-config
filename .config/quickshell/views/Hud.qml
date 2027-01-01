@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import Quickshell
-import Quickshell.Io
 import Quickshell.Networking
 import Quickshell.Bluetooth
 import Quickshell.Hyprland
@@ -10,6 +9,7 @@ import Quickshell.Services.Pipewire
 import Quickshell.Services.UPower
 import Quickshell.Services.Mpris
 import Quickshell.Services.SystemTray
+import qs.services
 import qs.theme
 import qs.components
 
@@ -23,7 +23,7 @@ Item {
     signal run(var command)
     signal showList(string heading, real anchorX, real anchorY)
     signal session
-    signal notifications
+    signal showMenu(var item, real anchorX, real anchorY)
 
     // animation parameter used for surrounding ui elements
     property real reveal: opened ? 1 : 0
@@ -51,60 +51,8 @@ Item {
 
     // audio and activities
     readonly property var sink: Pipewire.defaultAudioSink
-    readonly property var links: opened || reveal > 0 ? Pipewire.linkGroups.values : []
-    readonly property var activeLinks: links.filter(link => link.state === PwLinkState.Active)
     PwObjectTracker {
-        objects: {
-            const objects = new Set(hud.links);
-            for (const link of hud.links) {
-                objects.add(link.source);
-                objects.add(link.target);
-            }
-            objects.add(hud.sink);
-            return Array.from(objects).filter(object => object != null);
-        }
-    }
-
-    // Return the application endpoint, not the device or portal supplying it.
-    function activityNode(kind, link) {
-        const source = link.source;
-        const target = link.target;
-        if (!source || !target)
-            return null;
-        const sourceClass = source.properties?.["media.class"];
-        const targetClass = target.properties?.["media.class"];
-        switch (kind) {
-        case "Playback":
-            return sourceClass === "Stream/Output/Audio" ? source : null;
-        case "Microphone":
-            return sourceClass === "Audio/Source"
-                && targetClass === "Stream/Input/Audio" ? target : null;
-        case "Video":
-            return sourceClass === "Video/Source"
-                && targetClass === "Stream/Input/Video" ? target : null;
-        default:
-            return null;
-        }
-    }
-    // get the active sources of `kind`
-    // kind: "Playback" | "Microphone" | "Video"
-    function sources(kind) {
-        const names = new Set();
-        for (const link of activeLinks) {
-            const node = activityNode(kind, link);
-            if (node) {
-                const fields = [
-                    node.properties?.["application.name"],
-                    node.properties?.["media.name"],
-                    node.description,
-                    node.name,
-                ].filter(Boolean);
-
-                const name = [...new Set(fields)].join(" · ");
-                names.add(name || "Unknown application");
-            }
-        }
-        return Array.from(names);
+        objects: hud.sink ? [hud.sink] : []
     }
 
     SystemClock {
@@ -320,7 +268,7 @@ Item {
                 delegate: Action {
                     required property int index
                     required property string modelData
-                    readonly property var names: hud.sources(modelData)
+                    readonly property var names: Activities.sources(modelData)
                     visible: names.length > 0
                     iconSize: hud.metrics.statusIcon
                     icon: [Icons.play, Icons.mic, Icons.screenShare][index]
@@ -369,9 +317,9 @@ Item {
                                 if (event.button === Qt.MiddleButton)
                                     item.secondaryActivate();
                                 else if (event.button === Qt.RightButton || item.onlyMenu) {
-                                    const pos = slot.mapToItem(null, 0, 0);
+                                    const pos = slot.mapToItem(hud, 0, slot.height);
                                     if (item.hasMenu)
-                                        item.display(hud.panel, pos.x, pos.y);
+                                        hud.showMenu(item, pos.x, pos.y);
                                 } else
                                     item.activate();
                             }
@@ -381,13 +329,6 @@ Item {
                 }
             }
         }
-    }
-    Action {
-        iconSize: hud.metrics.statusIcon
-        x: hud.width * 0.94 - 20
-        y: hud.height * 0.08 - 20
-        icon: Icons.bell
-        onClicked: hud.notifications()
     }
     Action {
         iconSize: hud.metrics.statusIcon

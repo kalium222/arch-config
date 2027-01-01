@@ -8,7 +8,6 @@ hl.env("QT_IM_MODULE", "fcitx5")
 
 hl.on("hyprland.start", function()
   hl.exec_cmd("qs")
-  hl.exec_cmd("dunst")
   hl.exec_cmd("hyprpaper")
   hl.exec_cmd("fcitx5 -D")
   hl.exec_cmd("systemctl --user start hyprpolkitagent")
