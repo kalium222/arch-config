@@ -40,12 +40,14 @@ Item {
         }
     }
 
+    // mpris
     readonly property var players: Mpris.players.values
     readonly property var player: players.find(p => p.isPlaying) ?? players[0] ?? null
 
+    // upower
     readonly property var battery: UPower.displayDevice
 
-    // for audio and activities
+    // audio and activities
     readonly property var sink: Pipewire.defaultAudioSink
     readonly property var links: opened || reveal > 0 ? Pipewire.linkGroups.values : []
     readonly property var activeLinks: links.filter(link => link.state === PwLinkState.Active)
@@ -125,13 +127,16 @@ Item {
         id: clock
         precision: SystemClock.Minutes
     }
+
     Item {
-        id: left
+        id: leftPanel
         x: hud.width * 0.19 - width / 2 - 12 * (1 - hud.reveal)
         height: hud.height
         width: hud.metrics.columnWidth
+
+        // Clock
         Column {
-            y: left.height * 0.31 - height / 2
+            y: leftPanel.height * 0.31 - height / 2
             Label {
                 font.pixelSize: hud.metrics.clockFont
                 opacity: 0.85
@@ -140,30 +145,25 @@ Item {
             Label {
                 opacity: 0.8
                 font.pixelSize: hud.metrics.bodyFont
-                width: left.width
+                width: leftPanel.width
                 text: Qt.formatDate(clock.date, "dddd, MMM d")
             }
         }
+
+        // hyprland workspaces
         ListView {
             id: workspaces
-            readonly property int slotHeight: hud.metrics.dot * 3 + 6
-            width: 32
-            height: Math.min(count * slotHeight, left.height * 0.22)
-            y: left.height * 0.52 - height / 2
             orientation: ListView.Vertical
-            clip: true
-            boundsBehavior: Flickable.StopAtBounds
-            currentIndex: workspaceList.findIndex(w => w.active)
-            function revealCurrent() {
-                if (currentIndex >= 0)
-                    positionViewAtIndex(currentIndex, ListView.Contain);
-            }
-            onCurrentIndexChanged: Qt.callLater(revealCurrent)
-            onHeightChanged: Qt.callLater(revealCurrent)
-            onWorkspaceListChanged: Qt.callLater(revealCurrent)
-            readonly property var workspaceList: Hyprland.workspaces.values.filter(w => w.id > 0 && w.monitor === Hyprland.monitorFor(hud.panel.screen)).sort((a, b) => a.id - b.id)
+
+            readonly property int slotHeight: hud.metrics.dot * 3
+            width: 32
+            height: count * slotHeight
+            y: leftPanel.height * 0.52 - height / 2
             model: ScriptModel {
-                values: workspaces.workspaceList
+                values: Hyprland.workspaces.values.filter(
+                    w => w.id > 0 &&
+                    w.monitor === Hyprland.monitorFor(hud.panel.screen)
+                )
             }
             delegate: Item {
                 id: workspace
@@ -174,7 +174,7 @@ Item {
                     id: dot
                     anchors.centerIn: parent
                     width: hud.metrics.dot
-                    height: workspace.modelData.active ? 3 * width : width
+                    height: workspace.modelData.active ? 2 * width : width
                     radius: width / 2
                     color: workspace.modelData.urgent ? "#eda693" : workspace.modelData.active ? Theme.glacier : Theme.ink
                     opacity: workspace.modelData.active || over.hovered ? 1 : workspace.modelData.toplevels.values.length ? 0.65 : 0.24
@@ -193,9 +193,11 @@ Item {
                 }
             }
         }
+
+        // mpris player
         Column {
             visible: !!hud.player
-            y: left.height * 0.71 - 12
+            y: leftPanel.height * 0.71 - 12
             Row {
                 spacing: 12
                 Image {
