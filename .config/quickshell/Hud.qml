@@ -69,14 +69,11 @@ Item {
         case "Microphone":
             return sourceClass === "Audio/Source"
                 && targetClass === "Stream/Input/Audio" ? target : null;
-        case "Screen": {
-            if (sourceClass !== "Video/Source")
-                return null;
-            const role = source.properties?.["media.role"];
-            // XDPH creates Video/Source nodes without a media.role.
-            const xdph = !role && (source.name ?? "").startsWith("xdph-streaming-");
-            return role === "Screen" || xdph ? target : null;
-        }
+        case "Screen":
+            return sourceClass === "Video/Source"
+                && targetClass === "Stream/Input/Video"
+                && (source.properties?.["media.role"] === "Screen"
+                    || target.properties?.["media.role"] === "Screen") ? target : null;
         default:
             return null;
         }
@@ -86,8 +83,10 @@ Item {
         const names = new Set();
         for (const link of activeLinks) {
             const node = activityNode(kind, link);
-            if (node)
-                names.add(node.properties?.["application.name"] || node.description || node.name || "Unknown application");
+            if (node) {
+                const mediaName = kind === "Screen" ? node.properties?.["media.name"] : "";
+                names.add(node.properties?.["application.name"] || node.description || mediaName || node.name || "Unknown application");
+            }
         }
         return Array.from(names);
     }
