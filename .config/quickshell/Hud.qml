@@ -17,10 +17,13 @@ Item {
     required property var panel
     required property bool opened
     required property bool searching
+
     signal run(var command)
     signal showList(string heading, real anchorX, real anchorY)
     signal session
     signal notifications
+
+    // animation parameter used for surrounding ui elements
     property real reveal: opened ? 1 : 0
     Behavior on reveal {
         NumberAnimation {
@@ -28,6 +31,7 @@ Item {
             easing.type: Easing.OutCubic
         }
     }
+    // turn transparent when searching in desktop entries list
     opacity: searching ? 0.25 : 1
     Behavior on opacity {
         NumberAnimation {
@@ -38,8 +42,11 @@ Item {
 
     readonly property var players: Mpris.players.values
     readonly property var player: players.find(p => p.isPlaying) ?? players[0] ?? null
-    readonly property var sink: Pipewire.defaultAudioSink
+
     readonly property var battery: UPower.displayDevice
+
+    // for audio and activities
+    readonly property var sink: Pipewire.defaultAudioSink
     readonly property var links: opened || reveal > 0 ? Pipewire.linkGroups.values : []
     readonly property var activeLinks: links.filter(link => link.state === PwLinkState.Active)
     PwObjectTracker {
@@ -60,7 +67,6 @@ Item {
         const target = link.target;
         if (!source || !target)
             return null;
-
         const sourceClass = source.properties?.["media.class"];
         const targetClass = target.properties?.["media.class"];
         switch (kind) {
@@ -69,23 +75,29 @@ Item {
         case "Microphone":
             return sourceClass === "Audio/Source"
                 && targetClass === "Stream/Input/Audio" ? target : null;
-        case "Screen":
+        case "Video":
             return sourceClass === "Video/Source"
-                && targetClass === "Stream/Input/Video"
-                && (source.properties?.["media.role"] === "Screen"
-                    || target.properties?.["media.role"] === "Screen") ? target : null;
+                && targetClass === "Stream/Input/Video" ? target : null;
         default:
             return null;
         }
     }
-
+    // get the active sources of `kind`
+    // kind: "Playback" | "Microphone" | "Video"
     function sources(kind) {
         const names = new Set();
         for (const link of activeLinks) {
             const node = activityNode(kind, link);
             if (node) {
-                const mediaName = kind === "Screen" ? node.properties?.["media.name"] : "";
-                names.add(node.properties?.["application.name"] || node.description || mediaName || node.name || "Unknown application");
+                const fields = [
+                    node.properties?.["application.name"],
+                    node.properties?.["media.name"],
+                    node.description,
+                    node.name,
+                ].filter(Boolean);
+
+                const name = [...new Set(fields)].join(" · ");
+                names.add(name || "Unknown application");
             }
         }
         return Array.from(names);
@@ -321,7 +333,7 @@ Item {
             id: activity
             spacing: 12
             Repeater {
-                model: ["Playback", "Microphone", "Screen"]
+                model: ["Playback", "Microphone", "Video"]
                 delegate: Action {
                     required property int index
                     required property string modelData
