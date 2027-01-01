@@ -105,24 +105,6 @@ Item {
         return Array.from(names);
     }
 
-    property real brightness: -1
-    Process {
-        id: light
-        command: ["brightnessctl", "-m"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const pct = parseInt(text.split(",")[3]);
-                hud.brightness = isNaN(pct) ? -1 : pct / 100;
-            }
-        }
-    }
-    Timer {
-        interval: 3000
-        repeat: true
-        running: hud.opened
-        triggeredOnStart: true
-        onTriggered: light.running = true
-    }
     SystemClock {
         id: clock
         precision: SystemClock.Minutes
@@ -255,7 +237,7 @@ Item {
         required property string title
         required property bool active
         signal clicked
-        width: right.width
+        width: rightPanel.width
         height: 40
         radius: 12
         color: overLink.hovered ? "#0fffffff" : "transparent"
@@ -288,11 +270,12 @@ Item {
     }
 
     Column {
-        id: right
+        id: rightPanel
         x: hud.width * 0.81 - width / 2 + 12 * (1 - hud.reveal)
         anchors.verticalCenter: parent.verticalCenter
         width: hud.metrics.columnWidth
         spacing: hud.metrics.groupGap
+        // volume, battery
         Row {
             spacing: hud.metrics.gap
             Gauge {
@@ -305,17 +288,12 @@ Item {
             }
             Gauge {
                 metrics: hud.metrics
-                visible: hud.brightness >= 0
-                icon: Icons.sun
-                fraction: Math.max(0, hud.brightness)
-            }
-            Gauge {
-                metrics: hud.metrics
                 visible: hud.battery?.isPresent ?? false
                 icon: Icons.battery
                 fraction: hud.battery?.percentage ?? 0
             }
         }
+        // network, bluetooth
         Column {
             spacing: 8
             Connection {
@@ -331,6 +309,7 @@ Item {
                 onClicked: hud.run(["ghostty", "-e", "bluetui"])
             }
         }
+        // activities
         Row {
             id: activity
             spacing: 12
@@ -344,12 +323,13 @@ Item {
                     iconSize: hud.metrics.statusIcon
                     icon: [Icons.play, Icons.mic, Icons.screenShare][index]
                     ink: index ? Theme.glacier : Theme.ink
-                    onClicked: hud.showList(modelData, right.x + x + width / 2, right.y + activity.y)
+                    onClicked: hud.showList(modelData, rightPanel.x + x + width / 2, rightPanel.y + activity.y)
                 }
             }
         }
+        // system tray
         Flickable {
-            width: right.width
+            width: rightPanel.width
             height: Math.min(tray.height, 120)
             contentHeight: tray.height
             clip: true
